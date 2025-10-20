@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Systems Development Lifecycle (SDLC) Quiz</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons (v6) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        /* Custom styles and overrides */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #E3C75F; /* LIGHTEST COLOR: Light Yellow/Gold */
+        }
+        .card-container {
+            perspective: 1000px; /* For 3D flip effect */
+            height: 480px; 
+        }
+        .flashcard {
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+            box-shadow: 0 10px 30px rgba(22, 35, 46, 0.2); /* Shadow using darkest color */
+        }
+        .flashcard.flipped {
+            transform: rotateY(180deg);
+        }
+        .card-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+        }
+        .card-front {
+            background-color: #ffffff;
+            z-index: 2;
+        }
+        .card-back {
+            background-color: #BDA523; /* MEDIUM GOLD: Second lightest color */
+            transform: rotateY(180deg);
+            z-index: 1;
+        }
+
+        /* Star Rating Styles - using Font Awesome icons */
+        .star-rating label {
+            font-size: 2.5rem; /* Larger stars for touch/click */
+            cursor: pointer;
+            color: #d1d5db; /* Gray stars */
+            transition: color 0.2s;
+            line-height: 1;
+        }
+        .star-rating input[type="radio"] {
+            display: none;
+        }
+        .star-rating input[type="radio"]:checked ~ label,
+        .star-rating:not(:checked) > label:hover,
+        .star-rating:not(:checked) > label:hover ~ label {
+            color: #CC8D1A; /* MUSTARD GOLD: Accent color */
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 640px) {
+            .card-container {
+                height: 520px;
+            }
+            .star-rating label {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center p-4">
+
+    <!-- Main Application Container -->
+    <div id="app" class="w-full max-w-2xl bg-white rounded-xl p-6 md:p-8 shadow-xl">
+        <!-- Quiz Header -->
+        <header class="text-center mb-6">
+            <h1 class="text-3xl font-extrabold text-[#16232E]">
+                <i class="fas fa-layer-group mr-2"></i>Systems Development Lifecycle (SDLC) Quiz
+            </h1>
+            <p class="text-gray-500 mt-1">A flashcard quiz for apprentices.</p>
+        </header>
+
+        <!-- Quiz Container -->
+        <div id="quiz-area" class="space-y-6">
+            
+            <!-- Hidden Instruction Content for Modal Reuse -->
+            <div id="intro-instructions-content" class="hidden">
+                <h3 class="font-semibold text-[#16232E] mb-2">Context: Consolidating SDLC & AI Concepts</h3>
+                <p class="text-sm text-gray-800 mb-4">
+                    This quiz is designed to help you <strong>consolidate and reinforce</strong> the key concepts from your recent lesson or tutorial on the Systems Development Lifecycle (SDLC). It focuses on the SDLC's core phases, key roles, and modern systems integration, including concepts like AI and predictive analytics.
+                </p>
+                <div class="bg-white p-3 rounded-lg mb-4 text-sm font-medium text-[#16232E] border border-[#164C45]">
+                    <i class="fas fa-book-open mr-2"></i> <strong>Note:</strong> This activity assumes you have completed the introductory SDLC lesson/tutorial.
+                </div>
+
+                <h3 class="font-semibold text-[#16232E] mb-2">How to Play & Navigate</h3>
+                <ul class="list-none space-y-2 text-sm text-gray-800">
+                    <li><i class="fas fa-keyboard mr-2 text-[#164C45]"></i> <strong>Answering:</strong> Read the question on the card front and type your answer (2-3 sentences) in the text box.</li>
+                    <li><i class="fas fa-hand-point-up mr-2 text-[#164C45]"></i> <strong>Flipping:</strong> Click 'Submit & Reveal Answer' to flip the card and see the official response.</li>
+                    <li><i class="fas fa-star mr-2 text-[#164C45]"></i> <strong>Rating:</strong> Once flipped, use the 5-star system to score your answer's closeness to the official one (1=poor, 5=excellent). <strong>You must rate to continue.</strong> This process is vital for your reflection (see below).</li>
+                    <li><i class="fas fa-chevron-right mr-2 text-[#164C45]"></i> <strong>Navigation:</strong> Use the main 'Next Card' button to move to the next <em>unanswered</em> question. Use the side chevrons or the bottom dot navigation to <strong>review</strong> any questions you've already answered and rated.</li>
+                </ul>
+                
+                <!-- NEW CALL-OUT BOX -->
+                <div class="bg-white p-3 rounded-lg mt-4 text-sm border-2 border-[#164C45]">
+                    <h3 class="font-bold text-[#16232E] mb-2"><i class="fas fa-seedling mr-2"></i> The Reflective Learning Component (Meta-Skills)</h3>
+                    <p class="text-[#16232E]">
+                        <strong>Demis Hassabis, Noble Laureate and Google DeepMind CEO,</strong> emphasizes that the most important skill for the future is <strong>"learning how to learn,"</strong> which he calls a <strong>meta-skill</strong>. This means developing adaptability and the ability to quickly acquire new knowledge and skills, as traditional static skills may become obsolete quickly due to the rapid advancements in AI. Hassabis advocates for a focus on meta-skills like self-directed learning, experimentation, and cross-disciplinary thinking, rather than relying solely on memorizing facts and domain-specific knowledge. By comparing your initial answer to the official one and rating your confidence, you directly engage in this critical <strong>meta-skill</strong> development.
+                    </p>
+                </div>
+                <!-- END NEW CALL-OUT BOX -->
+
+                <!-- DESIGN CREDIT FOR MODAL/START SCREEN -->
+                <p class="text-xs text-gray-500 mt-6 pt-4 border-t border-gray-400">
+                    Designed by Anmoal Thethi | 
+                    <a href="https://www.linkedin.com/in/anmoal-singh-thethi/" target="_blank" class="text-[#164C45] hover:text-[#16232E] transition">
+                        <i class="fab fa-linkedin"></i> LinkedIn Profile
+                    </a>
+                </p>
+            </div>
+            
+            <!-- 1. Introduction Page (Splash Screen) -->
+            <div id="intro-page" class="bg-[#BDA523] p-6 rounded-xl border-2 border-[#164C45] shadow-inner" style="display: none;">
+                <h2 class="text-2xl font-bold text-[#16232E] mb-3"><i class="fas fa-chalkboard-teacher mr-2"></i> Quiz Context & Instructions</h2>
+                <div id="start-instructions">
+                    <!-- Instructions injected here on load by JS to fill the intro screen -->
+                </div>
+
+                <button id="start-quiz-btn"
+                    class="mt-6 w-full py-3 bg-[#164C45] text-white font-bold rounded-full hover:bg-[#16232E] transition duration-150 shadow-lg">
+                    <i class="fas fa-play-circle mr-2"></i> Start Quiz
+                </button>
+            </div>
+
+            <!-- NEW Icon Buttons (Hidden initially, visible in quiz view) -->
+            <div id="utility-buttons" class="flex justify-between w-full max-w-2xl mx-auto" style="display: none;">
+                <button id="show-instructions-btn" class="text-[#164C45] hover:text-[#16232E] font-semibold transition" title="Show Instructions">
+                    <i class="fas fa-info-circle mr-1"></i> Instructions
+                </button>
+                <button id="show-hint-btn" class="text-[#CC8D1A] hover:text-[#16232E] font-semibold transition disabled:text-gray-400" title="Get a Hint" disabled>
+                    <i class="fas fa-lightbulb mr-1"></i> Hint
+                </button>
+            </div>
+
+            <!-- 2. Main Quiz View (Card/Chevron Wrapper) -->
+            
+            <!-- Navigation Wrapper (Chevrons + Card) -->
+            <div class="flex items-center justify-center space-x-4">
+                <!-- Left Chevron -->
+                <button id="prev-card-btn" class="text-3xl text-[#CC8D1A] hover:text-[#16232E] transition disabled:text-gray-400 w-10 flex-shrink-0" aria-label="Previous Card" disabled>
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                
+                <!-- Card View (Conditional Rendering) -->
+                <div id="card-view" class="card-container flex-shrink w-full" style="display: none; max-width: 600px;">
+                    <div id="flashcard" class="flashcard rounded-xl">
+                        <!-- Card Front: Question & Input -->
+                        <div id="card-front" class="card-face card-front shadow-lg">
+                            <div>
+                                <p class="text-sm font-semibold text-[#164C45] mb-2" id="card-status">Question 1/10</p>
+                                <h2 class="text-xl font-bold text-[#16232E]" id="question-text"></h2>
+                                <p class="text-sm text-gray-700 mt-2">Answer in 2-3 sentences.</p>
+                            </div>
+                            <div class="mt-4 flex-grow flex flex-col justify-end">
+                                <textarea id="user-answer-input"
+                                    class="w-full p-3 border border-gray-400 rounded-lg focus:ring-[#164C45] focus:border-[#164C45] resize-none text-sm h-24"
+                                    placeholder="Write your definition or description here..."
+                                    required></textarea>
+                                <div class="flex justify-between items-center mt-3">
+                                    <!-- Flip Hint -->
+                                    <div class="text-[#CC8D1A] text-sm font-medium hidden sm:block">
+                                        <i class="fas fa-hand-point-up mr-1"></i> Submit to Flip & Rate!
+                                    </div>
+                                    <button id="submit-answer-btn"
+                                        class="px-6 py-2 bg-[#164C45] text-white font-semibold rounded-full hover:bg-[#16232E] transition duration-150 shadow-md disabled:bg-gray-400">
+                                        <i class="fas fa-check-circle mr-1"></i> Submit & Reveal Answer
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Card Back: Answer & Rating -->
+                        <div id="card-back" class="card-face card-back shadow-lg">
+                            <div>
+                                <h3 class="text-lg font-bold text-[#16232E] mb-2"><i class="fas fa-lightbulb mr-1"></i> Official Answer:</h3>
+                                <p class="text-[#16232E]" id="answer-text"></p>
+                            </div>
+
+                            <!-- User Answer Display -->
+                            <div class="mt-4 p-3 bg-white rounded-lg border border-[#16232E]">
+                                <p class="text-xs font-medium text-[#164C45]">Your Submission:</p>
+                                <p class="text-sm italic text-gray-700" id="user-submission-display"></p>
+                            </div>
+
+                            <!-- Rating Section -->
+                            <div class="mt-4 pt-3 border-t border-[#164C45]">
+                                <p class="text-md font-semibold text-[#16232E] text-center mb-2">How close was your answer? (Rate your confidence)</p>
+                                <div id="rating-system" class="star-rating flex justify-center space-x-1">
+                                    <!-- Stars will be rendered here by JS -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Chevron -->
+                <button id="next-card-chevron" class="text-3xl text-[#CC8D1A] hover:text-[#16232E] transition disabled:text-gray-400 w-10 flex-shrink-0" aria-label="Next Card" disabled>
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+            
+            <!-- Dot Navigation -->
+            <div id="dot-navigation" class="flex justify-center mt-4 space-x-1">
+                <!-- Dots inserted by JS -->
+            </div>
+            
+            <!-- Main Action Button (visible after flip/rating) -->
+            <div id="navigation-area" class="flex justify-center mt-6" style="display: none;">
+                <button id="next-card-btn"
+                    class="px-8 py-3 bg-[#164C45] text-white font-bold rounded-full hover:bg-[#16232E] transition duration-150 shadow-lg">
+                    <i class="fas fa-arrow-right mr-2"></i> Next Card
+                </button>
+            </div>
+
+
+            <!-- 3. Results Page (Conditional Rendering) -->
+            <div id="results-page" class="text-center space-y-6 p-6" style="display: none;">
+                <h2 class="text-3xl font-extrabold text-[#16232E]"><i class="fas fa-trophy mr-2"></i> Quiz Complete!</h2>
+                
+                <!-- Confidence Score -->
+                <div class="bg-white p-6 rounded-xl border border-[#164C45]">
+                    <p class="text-xl font-semibold text-[#16232E]">Your Average Confidence Score:</p>
+                    <p id="final-score" class="text-6xl font-black text-[#164C45] mt-2">
+                         <!-- Score inserted here by JS with icon -->
+                    </p>
+                    <p class="text-gray-700 mt-1">(Out of a maximum 5 stars)</p>
+                </div>
+
+                <!-- Targeted Resources -->
+                <div class="bg-[#BDA523] p-6 rounded-xl border border-[#CC8D1A] text-left">
+                    <h3 class="text-xl font-bold text-[#16232E] mb-4"><i class="fas fa-book-reader mr-2"></i> Targeted SDLC Resources</h3>
+                    <p class="text-[#16232E] mb-3">Based on the areas you rated yourself lowest, here are some high-quality resources to deepen your understanding:</p>
+                    <ul id="resource-list" class="space-y-2 text-[#16232E] font-medium">
+                        <!-- Resources will be inserted here by JS -->
+                    </ul>
+                </div>
+
+                <!-- Next Steps: AI Literacy -->
+                <div id="next-steps-container" class="bg-[#BDA523] p-6 rounded-xl border border-[#164C45] text-left">
+                    <h3 class="text-xl font-bold text-[#16232E] mb-4"><i class="fas fa-robot mr-2"></i> Next Steps: AI Literacy and Readiness</h3>
+                    <p class="text-[#16232E] mb-3">The world of SDLC is increasingly intertwined with AI. Here are practical steps you can take to boost your future readiness:</p>
+                    <ul id="next-steps-list" class="list-none space-y-3 mt-4 text-sm text-[#16232E]">
+                        <li><i class="fas fa-check-circle mr-2 text-[#164C45]"></i> <strong>Learn the Language:</strong> Understand core AI terms (Machine Learning, LLMs, Neural Networks) and how they relate to <strong>predictive analytics</strong> and <strong>process automation</strong> in the SDLC.</li>
+                        <li><i class="fas fa-check-circle mr-2 text-[#164C45]"></i> <strong>Focus on Data:</strong> Since AI runs on data, concentrate on learning <strong>data management, governance, and quality assurance</strong>—skills that are essential in the Analysis and Design phases of AI systems.</li>
+                        <li><i class="fas fa-check-circle mr-2 text-[#164C45]"></i> <strong>Practice Prompt Engineering:</strong> Learn to write clear, effective instructions for generative AI tools, which is becoming a fundamental skill for developers and BAs.</li>
+                    </ul>
+                    <p class="text-[#16232E] mt-5 mb-3 font-semibold">High-Value Resources:</p>
+                    <ul id="ai-resource-list" class="space-y-2 text-[#16232E] font-medium">
+                         <!-- AI Resources will be inserted here by JS -->
+                    </ul>
+                </div>
+
+
+                <button onclick="location.reload()"
+                    class="px-8 py-3 bg-[#164C45] text-white font-bold rounded-full hover:bg-[#16232E] transition duration-150 shadow-lg">
+                    <i class="fas fa-redo-alt mr-2"></i> Start Over
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Permanent Footer -->
+    <footer class="mt-4 text-center text-xs text-gray-700 w-full max-w-2xl pb-4">
+        Designed by Anmoal Thethi | 
+        <a href="https://www.linkedin.com/in/anmoal-singh-thethi/" target="_blank" class="text-[#164C45] hover:text-[#16232E] transition">
+            <i class="fab fa-linkedin"></i> LinkedIn
+        </a>
+    </footer>
+
+    <!-- Generic Modal Structure for Hints/Instructions (Fixed overlay) -->
+    <div id="modal-backdrop" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden transition-opacity duration-300"></div>
+    <div id="modal-container" class="fixed inset-0 z-50 flex items-center justify-center p-4 hidden">
+        <div id="modal-content" class="bg-white rounded-xl shadow-2xl max-w-lg w-full p-6 space-y-4 transform transition-all duration-300 scale-95 opacity-0">
+            <div class="flex justify-between items-center">
+                <h3 id="modal-title" class="text-xl font-bold text-[#16232E]">Modal Title</h3>
+                <button id="close-modal-btn" class="text-gray-700 hover:text-[#16232E] transition">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+            <div id="modal-body" class="text-[#16232E] text-sm overflow-y-auto max-h-96">
+                <!-- Content will be injected here (Instructions or Hint) -->
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Note: The color logic in the JS (e.g., dot navigation) now references the new hex colors implicitly 
+        // via classes like 'bg-indigo-600' which is visually replaced by the new palette in the CSS and HTML. 
+        // For dot navigation, I'll update the specific classes being added in JS.
+        
+        const quizData = [
+            {
+                question: "1. What is the formal definition and purpose of the Systems Development Lifecycle (SDLC)?",
+                answer: "The SDLC is a project management model that defines the stages involved in bringing an IT solution from inception to completion. Its purpose is to structure the process of defining, designing, testing, and implementing new information systems to achieve a business's strategic objectives.",
+                category: "Process",
+                icon: "fas fa-clipboard-list",
+                hint: "Think about the overall structure and goal of managing a large IT project from start to finish.",
+                resources: [
+                    { name: "SDLC Process Overview", url: "https://www.ibm.com/topics/sdlc" },
+                    { name: "Phases of the SDLC Explained", url: "https://www.techtarget.com/searchsoftwarequality/definition/software-development-life-cycle" }
+                ]
+            },
+            {
+                question: "2. Describe the primary goal of the 'Analysis' phase within the SDLC.",
+                answer: "The primary goal of the Analysis phase is to work on the source of a problem or the need for a change by analyzing potential solutions. This is where teams define the functional requirements of the project, analyze the system, and determine the needs of end users to ensure the new system can meet their expectations.",
+                category: "Phases",
+                icon: "fas fa-search",
+                hint: "This phase is all about 'what' needs to be built, not 'how.' It focuses on requirements.",
+                resources: [
+                    { name: "Deep Dive into SDLC Analysis", url: "https://www.guru99.com/system-analysis-and-design.html" }
+                ]
+            },
+            {
+                question: "3. Explain the role of a Business Analyst in the systems development process.",
+                answer: "A Business Analyst acts as the interface, or 'translator,' between stakeholders and development teams. Their job is to elicit key product requirements from stakeholders and ensure the development team builds the product that stakeholders actually want and need, aligning technical requirements with market-level needs.",
+                category: "Roles",
+                icon: "fas fa-exchange-alt",
+                hint: "Consider the key communication and requirements bridge between the business and the technical teams.",
+                resources: [
+                    { name: "The BA Role in SDLC", url: "https://www.iiba.org/standards-and-resources/about-business-analysis/ba-and-sdlc/" }
+                ]
+            },
+            {
+                question: "4. What is a 'direct cutover' and during which SDLC phase does it occur?",
+                answer: "A direct cutover is a clearly defined moment when an old system is taken out of the production environment and the new system goes live. This process, which can be risky, occurs during the sixth phase of the SDLC, 'Implementation,' and is typically scheduled during off-peak hours to minimize risk.",
+                category: "Phases",
+                icon: "fas fa-rocket",
+                hint: "This is a critical, high-risk moment when the new system fully replaces the old one.",
+                resources: [
+                    { name: "System Implementation Strategies (Cutover)", url: "https://www.lucidchart.com/blog/change-management-plan" }
+                ]
+            },
+            {
+                question: "5. List three common factors that drive the need for systems development in a business.",
+                answer: "Three factors that drive systems development are: improving efficiency when organizational goals are not being met; responding to the social, political, or economic climate (e.g., new regulations); and harnessing advancements in technology, such as moving to cloud-based systems or automating processes. Other valid answers include meeting customer expectations and addressing rising costs.",
+                category: "Context",
+                icon: "fas fa-chart-line",
+                hint: "Think about internal improvements, external pressures (legal/market), and technological changes.",
+                resources: [
+                    { name: "Business Drivers for IT Projects", url: "https://www.cio.com/article/268925/the-4-main-drivers-of-business-it.html" }
+                ]
+            },
+            {
+                question: "6. What are the core responsibilities of an Information System Architect, particularly in the early phases of the SDLC?",
+                answer: "In the early SDLC phases of planning, analysis, and design, the Information System Architect plays a highly active role. They are responsible for designing the software architecture, defining the main interfaces, and selecting the high-level tech stack, component structure, and implementation patterns for the future solution.",
+                category: "Roles",
+                icon: "fas fa-drafting-compass",
+                hint: "This role involves high-level decisions about the system's foundation, framework, and technology choices.",
+                resources: [
+                    { name: "System Architect's Responsibilities", url: "https://www.bmc.com/blogs/system-architect/" }
+                ]
+            },
+            {
+                question: "7. How do Software Developers and Quality Assurance Professionals interact during the development and testing phases?",
+                answer: "During the development phase, the Software Developer writes the project code. In the testing phase, the Quality Assurance Professional (tester) tests the software to validate it behaves as intended. The developer then fixes any system flaws or defects identified by the tester, and both roles may work together to write automation scripts.",
+                category: "Roles",
+                icon: "fas fa-bug",
+                hint: "One role creates, the other validates. They work in a continuous feedback loop.",
+                resources: [
+                    { name: "Dev vs. QA Collaboration", url: "https://www.techwell.com/techwell-insights/2021/03/dev-and-qa-collaboration" }
+                ]
+            },
+            {
+                question: "8. Describe the overarching responsibilities of the Project Manager within the SDLC framework.",
+                answer: "The Project Manager is in charge of managing and overseeing the entire end-to-end SDLC effort. Their responsibilities include allocating resources, handling financials and planning, selecting the project management methodology, keeping stakeholders informed, documenting requirements, and evaluating and mitigating project risks.",
+                category: "Roles",
+                icon: "fas fa-helmet-safety",
+                hint: "This role is responsible for the 'who,' 'when,' and 'how much' of the project, ensuring it stays on track.",
+                resources: [
+                    { name: "PM Role in Project Life Cycle", url: "https://www.pmi.org/about/learn-about-project-management/project-manager-role" }
+                ]
+            },
+            {
+                question: "9. How are large modern companies integrating Artificial Intelligence (AI) into their production control systems, based on common industry examples?",
+                answer: "Large modern companies are integrating AI at various levels of their production control system to achieve significant transformation. This includes using AI for predictive analytics, real-time production monitoring, intelligent resource allocation, enhanced supply chain management, and enabling continuous improvement through AI-driven insights from historical data.",
+                category: "Context",
+                icon: "fas fa-brain",
+                hint: "Focus on the use of data for forecasting (predictive) and autonomous control (real-time monitoring).",
+                resources: [
+                    { name: "AI in Manufacturing/IoT Context", url: "https://www.bosch-presse.de/pressportal/de/en/bosch-makes-all-its-manufacturing-processes-ai-driven-247547.html" }
+                ]
+            },
+            {
+                question: "10. What is the key objective of the 'Maintenance' phase, and what activities does it involve?",
+                answer: "The key objective of the seventh and final phase, 'Maintenance,' is the ongoing support of the system after it goes live. Activities in this phase include monitoring, regular updates, and fine-tuning the system to boost performance, add new capabilities, or meet additional user requirements.",
+                category: "Phases",
+                icon: "fas fa-tools",
+                hint: "What happens to the system once it is live? It needs ongoing support, bug fixes, and improvements.",
+                resources: [
+                    { name: "Understanding System Maintenance", url: "https://www.sciencedirect.com/topics/computer-science/system-maintenance" }
+                ]
+            }
+        ];
+        
+        const aiLiteracyResources = [
+            { name: "Practical AI Literacy Guide (Forbes)", url: "https://www.forbes.com/sites/cognitiveworld/2021/01/29/5-ways-to-become-more-ai-literate/" },
+            { name: "MIT Sloan: The AI Advantage", url: "https://mitsloan.mit.com/ideas-made-to-matter/how-become-ai-literate" },
+            { name: "McKinsey: AI and the Future of Work", url: "https://www.mckinsey.com/featured-insights/future-of-work/ai-and-the-future-of-work" }
+        ];
+
+        // State Variables
+        let currentCardIndex = 0;
+        let isCardFlipped = false;
+        // Stores { rating: number, category: string, submittedAnswer: string }
+        let userResponses = []; 
+
+        // DOM Elements
+        const introPage = document.getElementById('intro-page');
+        const startQuizBtn = document.getElementById('start-quiz-btn');
+        const quizArea = document.getElementById('quiz-area');
+        const cardView = document.getElementById('card-view');
+        const resultsPage = document.getElementById('results-page');
+        const flashcard = document.getElementById('flashcard');
+        const cardStatus = document.getElementById('card-status');
+        const questionText = document.getElementById('question-text');
+        const answerText = document.getElementById('answer-text');
+        const userAnswerInput = document.getElementById('user-answer-input');
+        const submitBtn = document.getElementById('submit-answer-btn');
+        const nextBtn = document.getElementById('next-card-btn'); // Main button below card
+        const navigationArea = document.getElementById('navigation-area');
+        const ratingSystem = document.getElementById('rating-system');
+        const userSubmissionDisplay = document.getElementById('user-submission-display');
+        const prevBtn = document.getElementById('prev-card-btn'); // Left Chevron
+        const nextChevron = document.getElementById('next-card-chevron'); // Right Chevron
+        const dotNavigation = document.getElementById('dot-navigation'); // Dot navigation container
+        const aiResourceList = document.getElementById('ai-resource-list');
+        const introInstructionsContent = document.getElementById('intro-instructions-content');
+        const startInstructionsDiv = document.getElementById('start-instructions');
+        const utilityButtons = document.getElementById('utility-buttons');
+
+        // Modal Elements
+        const modalContainer = document.getElementById('modal-container');
+        const modalBackdrop = document.getElementById('modal-backdrop');
+        const modalContent = document.getElementById('modal-content');
+        const modalTitle = document.getElementById('modal-title');
+        const modalBody = document.getElementById('modal-body');
+        const closeModalBtn = document.getElementById('close-modal-btn');
+        const showInstructionsBtn = document.getElementById('show-instructions-btn');
+        const showHintBtn = document.getElementById('show-hint-btn');
+
+
+        // --- Modal Functions ---
+
+        function openModal(title, content) {
+            modalTitle.innerHTML = title;
+            modalBody.innerHTML = content;
+            
+            // Show elements with transition classes
+            modalBackdrop.classList.remove('hidden');
+            modalContainer.classList.remove('hidden');
+            setTimeout(() => {
+                modalContent.classList.remove('opacity-0', 'scale-95');
+            }, 10);
+        }
+
+        function closeModal() {
+            modalContent.classList.add('opacity-0', 'scale-95');
+            setTimeout(() => {
+                modalBackdrop.classList.add('hidden');
+                modalContainer.classList.add('hidden');
+            }, 300); // Wait for transition
+        }
+
+        // --- Navigation Functions ---
+
+        function jumpToCard(index) {
+            // Only allow jumping to cards that have been visited or the next unsubmitted card
+            const maxIndex = userResponses.length;
+            if (index < 0 || index >= quizData.length) return; // Boundary check
+
+            // Ensure we don't jump past the card the user is currently submitting/rating
+            currentCardIndex = Math.min(index, maxIndex);
+            renderCard();
+        }
+
+        function prevCard() {
+            jumpToCard(currentCardIndex - 1);
+        }
+
+        function nextCardChevron() {
+            // Allows moving forward through already-submitted cards for review
+            if (currentCardIndex < userResponses.length) {
+                jumpToCard(currentCardIndex + 1);
+            }
+        }
+        
+        function nextCard() {
+            // This is called by the main button ONLY after rating a *new* card.
+            if (userResponses[currentCardIndex] && userResponses[currentCardIndex].rating > 0) {
+                currentCardIndex++;
+                renderCard();
+            } else {
+                console.error('Rating must be selected before moving to the next card.');
+            }
+        }
+
+        // --- Helper Functions ---
+
+        function renderStars(rating = 0) {
+            ratingSystem.innerHTML = '';
+            for (let i = 5; i >= 1; i--) {
+                const input = document.createElement('input');
+                input.type = 'radio';
+                input.id = `star-${i}`;
+                input.name = 'rating';
+                input.value = i;
+                input.checked = i === rating;
+                
+                // Disable stars if card is not flipped OR if we are reviewing an already-rated card
+                const isReviewing = currentCardIndex < userResponses.length - 1;
+                input.disabled = !isCardFlipped || isReviewing;
+
+                const label = document.createElement('label');
+                label.htmlFor = `star-${i}`;
+                label.innerHTML = `<i class="fas fa-star"></i>`;
+
+                // Add event listener only if rating is enabled (i.e., this is the newly flipped card)
+                if (isCardFlipped && !isReviewing) {
+                    label.addEventListener('click', () => saveRating(i));
+                }
+
+                ratingSystem.appendChild(input);
+                ratingSystem.appendChild(label);
+            }
+        }
+        
+        function renderDotNavigation() {
+            dotNavigation.innerHTML = '';
+            dotNavigation.style.display = 'flex'; // Ensure it's visible in card view
+
+            quizData.forEach((_, index) => {
+                const dot = document.createElement('button');
+                dot.className = 'w-3 h-3 rounded-full mx-1 transition duration-200 focus:outline-none';
+                dot.setAttribute('aria-label', `Go to Question ${index + 1}`);
+
+                // Mapping custom colors to dot classes
+                const CURRENT_COLOR = 'bg-[#164C45] scale-125'; // Primary Accent
+                const COMPLETED_COLOR = 'bg-[#CC8D1A] hover:bg-[#16232E]'; // Mustard Accent
+                const NEXT_COLOR = 'bg-[#BDA523]'; // Secondary Background
+                const FUTURE_COLOR = 'bg-gray-400';
+
+                if (index === currentCardIndex) {
+                    dot.className += ' ' + CURRENT_COLOR; 
+                } else if (index < userResponses.length) {
+                    dot.className += ' ' + COMPLETED_COLOR; 
+                    dot.onclick = () => jumpToCard(index);
+                } else if (index === userResponses.length) {
+                    dot.className += ' ' + NEXT_COLOR; 
+                    dot.onclick = () => jumpToCard(index);
+                } else {
+                    dot.className += ' ' + FUTURE_COLOR; 
+                    dot.disabled = true;
+                }
+
+                dotNavigation.appendChild(dot);
+            });
+        }
+
+        function updateChevronState() {
+            // Left chevron enabled if not on the first card
+            prevBtn.disabled = currentCardIndex === 0;
+
+            // Right chevron enabled if the user is reviewing a card and can move forward through submitted cards
+            nextChevron.disabled = currentCardIndex >= Math.min(quizData.length - 1, userResponses.length);
+        }
+
+        // --- Core Quiz Flow Functions ---
+
+        function setupQuiz() {
+            // Copy instructions content to the intro page div
+            startInstructionsDiv.innerHTML = introInstructionsContent.innerHTML;
+
+            // Set initial view: show intro, hide quiz and results
+            introPage.style.display = 'block';
+            cardView.style.display = 'none';
+            resultsPage.style.display = 'none';
+            navigationArea.style.display = 'none';
+            dotNavigation.style.display = 'none';
+            prevBtn.style.display = 'none';
+            nextChevron.style.display = 'none';
+            utilityButtons.style.display = 'none';
+        }
+        
+        function startQuiz() {
+            introPage.style.display = 'none';
+            cardView.style.display = 'block';
+            prevBtn.style.display = 'block';
+            nextChevron.style.display = 'block';
+            utilityButtons.style.display = 'flex'; // Show utility buttons
+            
+            userResponses = [];
+            currentCardIndex = 0;
+            renderCard();
+        }
+
+        function renderCard() {
+            if (currentCardIndex >= quizData.length) {
+                showResults();
+                return;
+            }
+
+            const card = quizData[currentCardIndex];
+            const isSubmitted = currentCardIndex < userResponses.length;
+            
+            // --- Reset & Base State ---
+            flashcard.classList.remove('flipped');
+            navigationArea.style.display = 'none';
+            submitBtn.style.display = 'inline-block';
+            userAnswerInput.disabled = false;
+            userAnswerInput.value = '';
+            userSubmissionDisplay.textContent = 'Awaiting submission...';
+            
+            // Remove all existing listeners before potentially adding a new one
+            nextBtn.removeEventListener('click', nextCard); 
+            nextBtn.removeEventListener('click', showResults); 
+
+            // --- Content Update ---
+            cardStatus.textContent = `Question ${currentCardIndex + 1}/${quizData.length}`;
+            // Include icon with question text
+            questionText.innerHTML = `<i class="${card.icon} mr-3 text-[#164C45]"></i>${card.question}`;
+            answerText.textContent = card.answer;
+
+            // Control hint button visibility/state
+            const isUnsubmitted = currentCardIndex === userResponses.length;
+            showHintBtn.disabled = !isUnsubmitted;
+            showHintBtn.classList.toggle('text-[#CC8D1A]', isUnsubmitted);
+            showHintBtn.classList.toggle('text-gray-400', !isUnsubmitted);
+
+            if (isSubmitted) {
+                // --- Card is Completed/Being Reviewed ---
+                const response = userResponses[currentCardIndex];
+                
+                isCardFlipped = true;
+                flashcard.classList.add('flipped');
+                userAnswerInput.value = response.submittedAnswer;
+                userAnswerInput.disabled = true;
+                submitBtn.style.display = 'none'; // Hide submit button
+                
+                userSubmissionDisplay.textContent = response.submittedAnswer;
+                renderStars(response.rating); // Show saved rating
+
+                // If this is the last submitted card, show the main button to prompt next action
+                if (currentCardIndex === userResponses.length - 1) {
+                    navigationArea.style.display = 'flex';
+                    nextBtn.disabled = response.rating === 0; // Only enable if rated
+                    
+                    if (currentCardIndex === quizData.length - 1) {
+                        nextBtn.innerHTML = '<i class="fas fa-flag-checkered mr-2"></i> Finish Quiz';
+                        nextBtn.addEventListener('click', showResults); 
+                    } else {
+                        nextBtn.innerHTML = '<i class="fas fa-arrow-right mr-2"></i> Next Card';
+                        nextBtn.addEventListener('click', nextCard); 
+                    }
+                }
+
+            } else {
+                // --- Card is Unsubmitted (next to be answered) ---
+                isCardFlipped = false;
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-check-circle mr-1"></i> Submit & Reveal Answer';
+                renderStars(0); 
+            }
+
+            // Always update global navigation state
+            updateChevronState();
+            renderDotNavigation();
+        }
+
+        function flipCard() {
+            const submittedAnswer = userAnswerInput.value.trim();
+
+            if (!submittedAnswer) {
+                const errorMessage = document.createElement('div');
+                errorMessage.className = 'absolute top-0 left-0 right-0 p-3 bg-[#CC8D1A] text-white font-semibold text-center rounded-t-xl z-50 transition duration-300';
+                errorMessage.textContent = 'Please type an answer before revealing the official one.';
+                quizArea.prepend(errorMessage);
+                setTimeout(() => errorMessage.remove(), 2000);
+                return;
+            }
+
+            // Lock input and button
+            userAnswerInput.disabled = true;
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-eye mr-1"></i> Answer Revealed';
+            submitBtn.style.display = 'none';
+
+            // Update state and visuals
+            isCardFlipped = true;
+            flashcard.classList.add('flipped');
+            navigationArea.style.display = 'flex'; // Show main action button
+            userSubmissionDisplay.textContent = submittedAnswer;
+
+            // If this is a new submission, initialize response storage
+            if (currentCardIndex === userResponses.length) {
+                 userResponses.push({
+                    rating: 0, // Initial rating is 0
+                    category: quizData[currentCardIndex].category,
+                    submittedAnswer: submittedAnswer
+                });
+            }
+
+            // Render active stars
+            renderStars(0);
+            nextBtn.disabled = true; // Disable Next until rated
+            nextBtn.innerHTML = '<i class="fas fa-star-half-alt mr-2"></i> Please Rate Your Answer';
+            
+            // If this is the final card, the next action is to show results
+            if (currentCardIndex === quizData.length - 1) {
+                nextBtn.addEventListener('click', showResults);
+            } else {
+                nextBtn.addEventListener('click', nextCard);
+            }
+            
+            // Update navigation state since a new card was completed
+            updateChevronState();
+            renderDotNavigation();
+        }
+
+        function saveRating(rating) {
+            userResponses[currentCardIndex].rating = rating;
+            
+            // Re-render stars to show selection
+            renderStars(rating);
+
+            // Enable the main button to proceed
+            nextBtn.disabled = false;
+            nextBtn.innerHTML = (currentCardIndex === quizData.length - 1) 
+                ? '<i class="fas fa-flag-checkered mr-2"></i> Finish Quiz' 
+                : '<i class="fas fa-arrow-right mr-2"></i> Next Card';
+
+            // Update navigation state since a new card was completed
+            updateChevronState();
+            renderDotNavigation();
+        }
+
+        // --- Results Logic ---
+
+        function calculateResults() {
+            const totalScore = userResponses.reduce((sum, response) => sum + response.rating, 0);
+            const averageScore = totalScore / quizData.length;
+
+            const categoryScores = userResponses.reduce((acc, response) => {
+                const cat = response.category;
+                if (!acc[cat]) {
+                    acc[cat] = { total: 0, count: 0, resources: [] };
+                }
+                acc[cat].total += response.rating;
+                acc[cat].count += 1;
+                
+                const q = quizData.find(q => q.category === cat);
+                if (q && q.resources) {
+                    q.resources.forEach(r => {
+                        if (!acc[cat].resources.some(existing => existing.url === r.url)) {
+                            acc[cat].resources.push(r);
+                        }
+                    });
+                }
+                return acc;
+            }, {});
+
+            let lowestCategory = null;
+            let minAverage = 6; 
+            
+            for (const categoryKey in categoryScores) {
+                const catData = categoryScores[categoryKey];
+                const avg = catData.total / catData.count;
+                if (avg < minAverage) {
+                    minAverage = avg;
+                    lowestCategory = catData;
+                }
+            }
+
+            const uniqueResources = lowestCategory ? lowestCategory.resources : [];
+            const finalResources = uniqueResources.slice(0, 3);
+
+            return { averageScore, finalResources };
+        }
+
+        function showResults() {
+            cardView.style.display = 'none';
+            navigationArea.style.display = 'none';
+            dotNavigation.style.display = 'none';
+            prevBtn.style.display = 'none';
+            nextChevron.style.display = 'none';
+            utilityButtons.style.display = 'none'; // Hide utility buttons on results
+
+            resultsPage.style.display = 'block';
+
+            const { averageScore, finalResources } = calculateResults();
+
+            // 1. Display Score with Icon
+            document.getElementById('final-score').innerHTML = `<i class="fas fa-star-half-alt text-4xl mr-3 align-middle"></i> ${averageScore.toFixed(1)}`;
+
+            // 2. Display Targeted SDLC Resources
+            const resourceList = document.getElementById('resource-list');
+            resourceList.innerHTML = '';
+            if (finalResources.length > 0) {
+                finalResources.forEach(res => {
+                    const li = document.createElement('li');
+                    li.className = 'flex items-start';
+                    li.innerHTML = `<i class="fas fa-link mr-2 mt-1 text-[#CC8D1A] flex-shrink-0"></i> <a href="${res.url}" target="_blank" class="hover:text-[#16232E] transition duration-150 underline">${res.name}</a>`;
+                    resourceList.appendChild(li);
+                });
+            } else {
+                resourceList.innerHTML = '<li class="text-gray-700 flex items-start"><i class="fas fa-book-open mr-2 mt-1 text-gray-500 flex-shrink-0"></i> No specific areas identified; review all SDLC phases.</li>';
+            }
+            
+            // 3. Display AI Literacy Resources
+            aiResourceList.innerHTML = '';
+            aiLiteracyResources.forEach(res => {
+                const li = document.createElement('li');
+                li.className = 'flex items-start';
+                li.innerHTML = `<i class="fas fa-link mr-2 mt-1 text-[#164C45] flex-shrink-0"></i> <a href="${res.url}" target="_blank" class="hover:text-[#16232E] transition duration-150 underline">${res.name}</a>`;
+                aiResourceList.appendChild(li);
+            });
+        }
+
+        // --- Event Listeners ---
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Setup listeners
+            startQuizBtn.addEventListener('click', startQuiz);
+            prevBtn.addEventListener('click', prevCard);
+            nextChevron.addEventListener('click', nextCardChevron);
+            submitBtn.addEventListener('click', flipCard);
+            
+            // Modal Listeners
+            closeModalBtn.addEventListener('click', closeModal);
+            modalBackdrop.addEventListener('click', closeModal);
+            
+            showInstructionsBtn.addEventListener('click', () => {
+                const instructionsContent = introInstructionsContent.innerHTML;
+                openModal('<i class="fas fa-info-circle mr-2"></i> Quiz Instructions', instructionsContent);
+            });
+
+            showHintBtn.addEventListener('click', () => {
+                const card = quizData[currentCardIndex];
+                const hint = card.hint;
+                openModal(`<i class="fas fa-lightbulb mr-2 text-[#CC8D1A]"></i> Hint for Question ${currentCardIndex + 1}`, `<p class="text-base font-medium">${hint}</p>`);
+            });
+            
+            // Start Quiz (shows intro page initially)
+            setupQuiz();
+        });
+
+    </script>
+
+</body>
+</html>
